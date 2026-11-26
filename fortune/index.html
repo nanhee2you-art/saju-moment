@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF5EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="아침 포춘쿠키">
+<title>아침 포춘쿠키</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans CJK KR","Noto Sans KR",sans-serif;
+    color:#3F2F20;
+    background-color:#FBF5EA;
+    background-image:
+      radial-gradient(120% 68% at 50% -12%, #FFF9EB 0%, rgba(255,249,235,0) 62%),
+      radial-gradient(95% 52% at 50% 112%, #F6E4C1 0%, rgba(246,228,193,0) 62%);
+    background-attachment:fixed;
+    min-height:100dvh;
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{font:inherit;color:inherit}
+
+  /* ---------- no-JS fallback ---------- */
+  .nojs{
+    position:fixed;inset:0;z-index:100;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:36px 28px;text-align:center;
+    background-color:#FBF5EA;
+    background-image:radial-gradient(120% 70% at 50% 0%, #FFF8E9 0%, rgba(255,248,233,0) 65%);
+  }
+  html.js .nojs{display:none}
+  .nojs .egg{font-size:42px;line-height:1;margin-bottom:18px}
+  .nojs h1{
+    font-family:"Gowun Batang","Nanum Myeongjo","Noto Serif CJK KR",serif;
+    font-size:20px;font-weight:700;letter-spacing:-.01em;margin:0 0 12px;color:#3B2C1D;
+  }
+  .nojs p{margin:0;font-size:13.5px;line-height:1.85;color:#96764F;max-width:300px}
+
+  /* ---------- shell ---------- */
+  .app{
+    width:100%;max-width:430px;margin:0 auto;min-height:100dvh;
+    display:flex;flex-direction:column;
+    padding:calc(30px + env(safe-area-inset-top)) 24px calc(22px + env(safe-area-inset-bottom));
+  }
+
+  /* ---------- header ---------- */
+  .date{margin:0 0 11px;font-size:11.5px;font-weight:600;letter-spacing:.11em;color:#B18B5D}
+  .greet{
+    font-family:"Gowun Batang","Nanum Myeongjo","Noto Serif CJK KR",serif;
+    font-size:21.5px;line-height:1.45;font-weight:700;letter-spacing:-.015em;
+    color:#3A2B1C;margin:0;
+  }
+  .sub{margin:9px 0 0;font-size:12.6px;letter-spacing:.005em;color:#A5825B}
+
+  /* ---------- cookie stage ---------- */
+  .stage{
+    position:relative;flex:1;min-height:300px;
+    display:flex;align-items:center;justify-content:center;
+    margin:2px 0;
+  }
+  .cookie-wrap{display:flex;flex-direction:column;align-items:center}
+  .is-open .hint{opacity:0;animation:none;transition:opacity .25s ease}
+  .cookie-btn{
+    display:block;width:282px;max-width:74vw;padding:0;border:0;background:none;
+    cursor:pointer;transition:transform .3s ease, opacity .3s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .cookie-btn:active{transform:scale(.975)}
+  .cookie-btn:disabled{cursor:default;pointer-events:none}
+  .cookie-btn:focus-visible{outline:2px dashed #D2A96E;outline-offset:14px;border-radius:24px}
+  .cookie-btn svg{display:block;width:100%;height:auto;overflow:visible;animation:floaty 5.6s ease-in-out infinite}
+  .is-open .cookie-btn svg{animation:none}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+  .whole{transition:opacity .06s linear}
+  .is-open .whole{opacity:0}
+  .half{opacity:0;transition:transform .82s cubic-bezier(.42,.06,.24,1)}
+  .is-open .half{opacity:1;animation:halfFade .6s ease .34s forwards}
+  @keyframes halfFade{from{opacity:1}to{opacity:0}}
+  .half-l{transform-origin:74% 62%}
+  .half-r{transform-origin:26% 62%}
+  .is-open .half-l{transform:translate(-92px,86px) rotate(34deg) scale(.62)}
+  .is-open .half-r{transform:translate(96px,104px) rotate(-26deg) scale(.6)}
+
+  .glow{transition:opacity .6s ease}
+  .is-open .glow{opacity:0}
+  .ground{opacity:.16;transition:opacity .5s ease}
+  .is-open .ground{opacity:0}
+  .slip{transition:opacity .45s ease .1s, transform .55s cubic-bezier(.2,.8,.3,1)}
+  .is-open .slip{opacity:0;transform:translateY(-14px)}
+
+  /* crumbs */
+  .crumbs{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+  .crumbs i{position:absolute;left:0;top:0;width:6px;height:5px;border-radius:2px;background:#E0B173;opacity:0}
+  .crumbs i:nth-child(1){--x:-74px;--y:-88px;--r:130deg;--dl:.02s}
+  .crumbs i:nth-child(2){--x:64px;--y:-96px;--r:-110deg;--dl:.05s;width:5px;height:4px}
+  .crumbs i:nth-child(3){--x:88px;--y:-40px;--r:80deg;--dl:.08s}
+  .crumbs i:nth-child(4){--x:-82px;--y:-32px;--r:-60deg;--dl:.04s;width:4px;height:4px}
+  .crumbs i:nth-child(5){--x:10px;--y:-116px;--r:45deg;--dl:.1s;width:5px;height:3px}
+  .is-open .crumbs i{animation:crumb .95s cubic-bezier(.18,.7,.32,1) both;animation-delay:var(--dl)}
+  @keyframes crumb{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(0)}
+    18%{opacity:.95}
+    100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.35) rotate(var(--r))}
+  }
+
+  /* ---------- result: paper strip + repeat ---------- */
+  .result{
+    position:absolute;left:0;right:0;top:50%;
+    transform:translateY(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:14px;
+    visibility:hidden;pointer-events:none;
+  }
+  .is-open .result{visibility:visible}
+
+  .fortune{
+    width:min(82%,292px);
+    padding:30px 22px 21px;
+    border-radius:16px;
+    background:linear-gradient(180deg,#FFFDF8 0%,#FCF4E4 100%);
+    border:1px solid #F0E1C4;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.85) inset,
+      0 18px 32px -20px rgba(146,101,46,.45),
+      0 3px 8px -4px rgba(146,101,46,.18);
+    text-align:center;
+    opacity:0;
+    transform:translateY(20px) scale(.95) rotate(-.7deg);
+    transition:opacity .45s ease .28s, transform .7s cubic-bezier(.2,.86,.3,1) .24s;
+  }
+  .fortune::after{
+    content:"";position:absolute;left:14%;right:14%;top:15px;height:1px;
+    background:linear-gradient(90deg,rgba(232,214,184,0),#EEDDBE 18%,#EEDDBE 82%,rgba(232,214,184,0));
+  }
+  .is-open .fortune{opacity:1;transform:translateY(0) scale(1) rotate(-.7deg);pointer-events:auto}
+  .f-text{
+    margin:0;
+    font-family:"Gowun Batang","Nanum Myeongjo","Noto Serif CJK KR",serif;
+    font-size:17.5px;line-height:1.8;letter-spacing:-.015em;color:#473424;
+    word-break:keep-all;text-wrap:balance;
+  }
+  .f-key{
+    margin:15px 0 0;padding-top:13px;border-top:1px dashed #EEDCC0;
+    font-size:12.7px;color:#8C6C46;
+  }
+  .f-key span{
+    display:inline-block;margin-right:6px;font-size:10px;letter-spacing:.1em;
+    color:#BD9B6F;font-weight:600;vertical-align:1px;
+  }
+  .f-key b{font-weight:700;color:#6E5233}
+
+  .again{
+    display:inline-flex;align-items:center;gap:4px;
+    padding:6px 3px 5px;border:0;border-bottom:1px dotted #DCC39D;background:none;cursor:pointer;
+    font-size:12.2px;letter-spacing:.01em;color:#AE8A61;line-height:1.15;
+    opacity:0;transition:opacity .4s ease .55s;
+  }
+  .is-open .again{opacity:1;pointer-events:auto}
+  .again:active{color:#8B673E;border-bottom-color:#B08A5C}
+  .again:focus-visible{outline:2px dashed #D2A96E;outline-offset:3px;border-radius:6px}
+
+  /* ---------- hint ---------- */
+  .hint{margin:24px 0 0;font-size:12.7px;color:#AB8A62;letter-spacing:.01em;animation:breathe 3.6s ease-in-out infinite}
+  @keyframes breathe{0%,100%{opacity:.62}50%{opacity:1}}
+  .saved{margin:0;font-size:11.5px;color:#B79571;letter-spacing:.01em;opacity:0;transition:opacity .4s ease .7s}
+  .is-open .saved{opacity:1}
+
+  /* ---------- actions ---------- */
+  .actions{display:flex;gap:10px;margin-top:auto}
+  .btn{
+    flex:1;height:52px;border-radius:16px;border:0;cursor:pointer;
+    font-size:14.2px;font-weight:600;letter-spacing:-.01em;
+    transition:transform .16s ease, box-shadow .2s ease, opacity .25s ease;
+  }
+  .btn:active{transform:translateY(1px) scale(.995)}
+  .btn.primary{
+    background:linear-gradient(180deg,#D99E56 0%,#C6843A 100%);
+    color:#FFFBF1;
+    box-shadow:0 10px 20px -10px rgba(168,112,44,.62), 0 1px 0 rgba(255,255,255,.3) inset;
+  }
+  .btn.ghost{
+    background:#FFFAEF;color:#8A6A44;border:1px solid #EDDAB8;
+    box-shadow:0 2px 0 rgba(255,255,255,.7) inset;
+  }
+  .btn:disabled{opacity:.4;box-shadow:none;cursor:default;transform:none}
+  .btn:focus-visible{outline:2px dashed #D2A96E;outline-offset:2px}
+
+  /* ---------- cookie box sheet ---------- */
+  .sheet-bg{
+    position:fixed;inset:0;z-index:50;
+    display:flex;align-items:flex-end;justify-content:center;
+    background:rgba(56,41,26,.3);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    opacity:0;transition:opacity .26s ease;
+  }
+  .sheet-bg[hidden]{display:none}
+  .sheet-bg.show{opacity:1}
+  .sheet{
+    width:100%;max-width:430px;max-height:76dvh;
+    display:flex;flex-direction:column;
+    padding:20px 22px calc(22px + env(safe-area-inset-bottom));
+    background:#FFFCF4;
+    border-radius:24px 24px 0 0;
+    box-shadow:0 -18px 40px -20px rgba(90,62,30,.4);
+    transform:translateY(28px);
+    transition:transform .34s cubic-bezier(.2,.82,.28,1);
+  }
+  .sheet-bg.show .sheet{transform:none}
+  .sheet-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+  .sheet-top h2{
+    font-family:"Gowun Batang","Nanum Myeongjo","Noto Serif CJK KR",serif;
+    font-size:17px;font-weight:700;letter-spacing:-.01em;margin:0;color:#3B2C1D;
+  }
+  .x{
+    width:32px;height:32px;border:0;border-radius:50%;background:#F7EEDC;color:#9A7A52;
+    font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center;
+  }
+  .x:active{background:#F1E4CC}
+  .box{overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:4px}
+  .box-item{padding:15px 0;border-bottom:1px dashed #F0E1C7}
+  .box-item:last-child{border-bottom:0}
+  .box-date{font-size:11px;font-weight:600;letter-spacing:.06em;color:#B5946B;margin:0}
+  .box-text{
+    font-family:"Gowun Batang","Nanum Myeongjo","Noto Serif CJK KR",serif;
+    font-size:14.2px;line-height:1.72;color:#4A3728;margin:7px 0 0;word-break:keep-all;
+  }
+  .box-key{font-size:11.5px;color:#A2815A;margin:7px 0 0}
+  .empty{margin:26px 0 36px;text-align:center;font-size:13px;line-height:1.9;color:#A8875F}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:calc(32px + env(safe-area-inset-bottom));z-index:60;
+    transform:translate(-50%,10px);
+    padding:10px 18px;border-radius:999px;
+    background:rgba(58,42,26,.92);color:#FFF6E6;
+    font-size:12.6px;letter-spacing:-.01em;
+    opacity:0;pointer-events:none;
+    transition:opacity .24s ease, transform .24s ease;
+    max-width:calc(100% - 40px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* instant reset when drawing another cookie */
+  .no-anim *{transition:none !important;animation:none !important}
+
+  @media (prefers-reduced-motion: reduce){
+    .cookie-btn svg,.hint{animation:none}
+    .half,.glow,.fortune,.again,.slip{transition-duration:.01ms}
+    .fortune{transition-delay:0s}
+    .again{transition-delay:0s}
+    .is-open .crumbs i{animation:none}
+    .is-open .half{animation:none;opacity:0}
+  }
+</style>
+</head>
+<body>
+
+<div class="nojs" id="nojs">
+  <div class="egg" aria-hidden="true">🥠</div>
+  <h1>브라우저에서 열어 주세요</h1>
+  <p>이 파일은 사파리·크롬 같은 브라우저에서 열면<br>오늘의 포춘쿠키가 제대로 보여요.</p>
+</div>
+
+<div class="app" id="app">
+
+  <header>
+    <p class="date" id="dateLine">오늘</p>
+    <h1 class="greet">오늘의 포춘쿠키가 도착했어요</h1>
+    <p class="sub">매일 아침, 한 조각의 여유</p>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="cookie-wrap">
+    <button class="cookie-btn" id="cookieBtn" type="button" aria-label="오늘의 포춘쿠키 열기" aria-expanded="false">
+      <svg viewBox="24 22 192 152" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="bake" x1="0.16" y1="0" x2="0.82" y2="1">
+            <stop offset="0" stop-color="#FCE5BC"/>
+            <stop offset="0.4" stop-color="#F5CB8C"/>
+            <stop offset="0.76" stop-color="#E0A45B"/>
+            <stop offset="1" stop-color="#C8822F"/>
+          </linearGradient>
+          <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#FFE7BA" stop-opacity="0.8"/>
+            <stop offset="0.6" stop-color="#FFE7BA" stop-opacity="0.24"/>
+            <stop offset="1" stop-color="#FFE7BA" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="soft" x="-45%" y="-45%" width="190%" height="190%"><feGaussianBlur stdDeviation="7"/></filter>
+          <clipPath id="clipL">
+            <path d="M121,0 L121,70 C116,80 122,96 118,112 C114,126 122,140 119,160 L119,220 L0,220 L0,0 Z"/>
+          </clipPath>
+          <clipPath id="clipR">
+            <path d="M121,0 L121,70 C116,80 122,96 118,112 C114,126 122,140 119,160 L119,220 L240,220 L240,0 Z"/>
+          </clipPath>
+          <clipPath id="bodyClip">
+            <path d="M120,94 C114,79 104,71 90,69 C66,67 40,81 35,105 C30,131 58,158 92,158 C110,158 118,150 120,142 C122,150 130,158 148,158 C182,158 210,131 205,105 C200,81 174,67 150,69 C136,71 126,79 120,94 Z"/>
+          </clipPath>
+          <g id="cookieArt">
+            <path d="M120,94 C114,79 104,71 90,69 C66,67 40,81 35,105 C30,131 58,158 92,158 C110,158 118,150 120,142 C122,150 130,158 148,158 C182,158 210,131 205,105 C200,81 174,67 150,69 C136,71 126,79 120,94 Z" fill="url(#bake)"/>
+            <g clip-path="url(#bodyClip)">
+              <path d="M16,172 C58,174 100,168 120,160 C140,168 182,174 224,172" fill="none" stroke="#A4621C" stroke-opacity=".2" stroke-width="18" filter="url(#soft)"/>
+              <path d="M120,86 C112,70 100,62 88,60" fill="none" stroke="#FFF7E2" stroke-opacity=".45" stroke-width="10" stroke-linecap="round" filter="url(#soft)"/>
+              <path d="M52,104 C58,80 76,68 94,65" fill="none" stroke="#FFF7E5" stroke-opacity=".5" stroke-width="9" stroke-linecap="round" filter="url(#soft)"/>
+              <path d="M104,74 C111,86 117,96 120,106 C123,96 129,86 136,74 C131,92 124,102 120,112 C116,102 109,92 104,74 Z" fill="#8E4F11" opacity=".26" filter="url(#soft)"/>
+            </g>
+
+            <g fill="none" stroke="#A4621C" stroke-opacity=".15" stroke-width="2.6" stroke-linecap="round">
+              <path d="M114,146 C106,140 100,136 95,132"/>
+              <path d="M126,146 C134,140 140,136 145,132"/>
+              <path d="M42,128 C48,136 56,142 64,146"/>
+              <path d="M198,128 C192,136 184,142 176,146"/>
+            </g>
+            <g fill="#FFF3D6" opacity=".26">
+              <circle cx="84" cy="92" r="2.1"/><circle cx="152" cy="88" r="1.7"/>
+              <circle cx="112" cy="126" r="1.5"/><circle cx="166" cy="112" r="1.8"/>
+              <circle cx="66" cy="112" r="1.6"/>
+            </g>
+            <path d="M120,94 C114,79 104,71 90,69 C66,67 40,81 35,105 C30,131 58,158 92,158 C110,158 118,150 120,142 C122,150 130,158 148,158 C182,158 210,131 205,105 C200,81 174,67 150,69 C136,71 126,79 120,94 Z" fill="none" stroke="#B4722C" stroke-opacity=".24" stroke-width="1.6"/>
+          </g>
+        </defs>
+
+        <ellipse class="glow" cx="120" cy="106" rx="104" ry="74" fill="url(#halo)"/>
+        <ellipse class="ground" cx="122" cy="172" rx="84" ry="11" fill="#B07C3C" filter="url(#soft)"/>
+
+        <g class="slip"><g transform="rotate(-6 120 70)">
+          <rect x="104" y="44" width="32" height="50" rx="2.5" fill="#FFFCF2" stroke="#E9D7B7" stroke-width="1.4"/>
+          <g stroke="#E6D3B3" stroke-width="1.2" stroke-linecap="round">
+            <path d="M110,57 H130"/><path d="M110,65 H130"/><path d="M110,73 H122"/>
+          </g>
+        </g></g>
+
+        <g transform="rotate(-3 120 104)">
+          <g class="whole"><use href="#cookieArt"/></g>
+          <g class="half half-l"><g clip-path="url(#clipL)"><use href="#cookieArt"/></g></g>
+          <g class="half half-r"><g clip-path="url(#clipR)"><use href="#cookieArt"/></g></g>
+        </g>
+      </svg>
+    </button>
+    <p class="hint">가볍게 톡 눌러 열어보세요</p>
+    </div>
+
+    <div class="crumbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+    <div class="result" id="result">
+      <div class="fortune">
+        <p class="f-text" id="fText" aria-live="polite"></p>
+        <p class="f-key"><span>행운 키워드</span><b id="fKey"></b></p>
+      </div>
+      <button class="again" id="againBtn" type="button">다른 쿠키 하나 더 ↻</button>
+      <p class="saved">연 문구는 내 쿠키함에 담겼어요</p>
+    </div>
+  </main>
+
+  <div class="actions">
+    <button class="btn primary" id="copyBtn" type="button" disabled>문구 복사</button>
+    <button class="btn ghost" id="boxBtn" type="button">내 쿠키함</button>
+  </div>
+</div>
+
+<div class="sheet-bg" id="sheetBg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-top">
+      <h2 id="sheetTitle">내 쿠키함</h2>
+      <button class="x" id="closeSheet" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="box" id="boxList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var FORTUNES = [
+    '오늘은 어제보다 한 뼘 덜 애쓰고 더 웃어도 괜찮아요.',
+    '미뤄둔 그 일, 딱 5분만 해보세요. 생각보다 가벼워요.',
+    '아침에 마신 첫 모금처럼, 오늘도 천천히 시작해요.',
+    '잘 안 풀리는 건 아직 끝이 아니라는 뜻이에요.',
+    '오늘 당신의 속도가 오늘의 정답이에요.',
+    '먼저 건넨 인사 하나가 하루의 방향을 바꿔요.',
+    '좋아하는 노래 한 곡 틀어두고 시작해요.',
+    '안 되는 일에 쓰는 시간만큼, 되는 일이 가까워져요.',
+    '오늘의 작은 결심 하나면 충분해요.',
+    '모르는 척 넘어가도 되는 일은 넘어가도 돼요.',
+    '어제 버틴 그 마음이 오늘의 힘이에요.',
+    '책상 한 칸 정리, 물 한 잔. 가볍게 시작해요.',
+    '누군가의 하루에 당신은 이미 좋은 소식이에요.',
+    '오늘은 아니라고 말해도 미움받지 않아요.',
+    '커피가 식기 전에, 하고 싶던 말 먼저 해보세요.',
+    '서두르지 않아도 늦지 않아요.',
+    '오늘의 실수 하나는 내일의 요령 하나예요.',
+    '마음이 무거우면 짐을 조금 내려놓아도 돼요.',
+    '잘한 일 하나를 스스로에게 말해주세요.',
+    '처음이라 서툰 게 당연해요. 그게 시작이라는 증거예요.',
+    '오늘 만날 사람에게 조금만 더 다정해져 보세요.',
+    '기다리던 답은 생각보다 가까이 있어요.',
+    '하루에 한 번은 창밖을 봐요. 세상은 계속 돌아가요.',
+    '당신의 계획은 틀리지 않았어요. 순서만 달라졌을 뿐.',
+    '운은 걸어가면 만나요. 앉아 있으면 지나가요.',
+    '남과 비교하지 않아도 될 만큼, 당신은 충분히 왔어요.',
+    '지금 하는 일이 지루해도, 조금씩 쌓이고 있어요.',
+    '아침 햇살만큼은 누구에게나 공평해요.',
+    '오늘은 하나만 잘하면 성공이에요. 하나를 골라요.',
+    '어제의 걱정은 오늘의 일이 아니에요.',
+    '말이 잘 안 나올 땐, 한숨 대신 물 한 잔.',
+    '오늘 회의에서 당신 의견 한 번은 꼭 꺼내요.',
+    '작게 시작한 일이 오래 갑니다.',
+    '챙기던 작은 습관이 오늘 하루를 지켜줄 거예요.',
+    '쉬는 것도 하루의 일부예요. 죄책감은 두고 가요.',
+    '오늘 끝에 그래도 해냈다가 남으면 좋겠어요.',
+    '좋은 사람은 좋은 타이밍에 나타나요. 조금만 기다려요.',
+    '오늘 한 번은 웃겨주는 사람에게 고맙다고 해요.',
+    '포기하지 않은 것들이 오늘의 문을 열어요.',
+    '아침의 이 한 조각이 오늘 하루의 여유가 되길.'
+  ];
+
+  var KEYS = [
+    '작은 용기', '한 모금의 여유', '먼저 웃기', '정리의 힘', '따뜻한 말투',
+    '가벼운 발걸음', '좋은 타이밍', '단단한 마음', '오늘의 집중', '다정한 거리',
+    '스스로 칭찬', '물 한 잔', '늦지 않은 시작', '고마움 표현', '한 칸 비우기',
+    '새로운 노래', '짧은 산책', '일찍 잠들기', '천천히 먹기', '솔직한 한마디',
+    '익숙한 길', '창밖 한 번', '작은 성취', '편안한 호흡'
+  ];
+
+  var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  var STORE = 'morning-fortune-v1';
+
+  var app = document.getElementById('app');
+  var stage = document.getElementById('stage');
+  var cookieBtn = document.getElementById('cookieBtn');
+  var fText = document.getElementById('fText');
+  var fKey = document.getElementById('fKey');
+  var againBtn = document.getElementById('againBtn');
+  var copyBtn = document.getElementById('copyBtn');
+  var boxBtn = document.getElementById('boxBtn');
+  var sheetBg = document.getElementById('sheetBg');
+  var boxList = document.getElementById('boxList');
+  var closeSheetBtn = document.getElementById('closeSheet');
+  var toastEl = document.getElementById('toast');
+  var dateLine = document.getElementById('dateLine');
+
+  var now = new Date();
+  var dk = keyOf(now);
+  dateLine.textContent = (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + WEEK[now.getDay()] + '요일';
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function keyOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function hash(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  var seed = hash(dk);
+  var baseF = seed % FORTUNES.length;
+  var baseK = Math.floor(seed / 97) % KEYS.length;
+  var extra = 0;
+  var opened = false;
+  var current = null;
+  var toastTimer = 0;
+  var lastFocus = null;
+
+  function pick(n) {
+    return {
+      t: FORTUNES[(baseF + n * 7) % FORTUNES.length],
+      k: KEYS[(baseK + n * 3) % KEYS.length]
+    };
+  }
+
+  function loadBox() {
+    try {
+      var raw = window.localStorage.getItem(STORE);
+      var obj = raw ? JSON.parse(raw) : null;
+      return obj && typeof obj === 'object' ? obj : {};
+    } catch (e) { return {}; }
+  }
+  function remember(f) {
+    try {
+      var box = loadBox();
+      box[dk] = { t: f.t, k: f.k, at: Date.now() };
+      window.localStorage.setItem(STORE, JSON.stringify(box));
+    } catch (e) { /* storage unavailable */ }
+  }
+
+  function prettyDate(key) {
+    var p = key.split('-');
+    if (p.length !== 3) return key;
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return (+p[1]) + '월 ' + (+p[2]) + '일 ' + WEEK[d.getDay()] + '요일';
+  }
+
+  function renderBox() {
+    var box = loadBox();
+    var keys = Object.keys(box).filter(function (k) { return box[k] && box[k].t; });
+    keys.sort(function (a, b) { return a < b ? 1 : a > b ? -1 : 0; });
+    if (!keys.length) {
+      boxList.innerHTML = '<p class="empty">아직 모은 쿠키가 없어요.<br>오늘의 쿠키를 열어보세요.</p>';
+      return;
+    }
+    boxList.innerHTML = keys.map(function (k) {
+      var e = box[k];
+      return '<div class="box-item">' +
+        '<p class="box-date">' + esc(prettyDate(k)) + '</p>' +
+        '<p class="box-text">' + esc(e.t) + '</p>' +
+        (e.k ? '<p class="box-key">행운 키워드 · ' + esc(e.k) + '</p>' : '') +
+        '</div>';
+    }).join('');
+  }
+
+  function show(f) {
+    current = f;
+    fText.textContent = f.t;
+    fKey.textContent = f.k;
+    stage.classList.add('is-open');
+    app.classList.add('is-open');
+    copyBtn.disabled = false;
+    cookieBtn.setAttribute('aria-expanded', 'true');
+    cookieBtn.disabled = true;
+    opened = true;
+    remember(f);
+    if (!sheetBg.hidden) renderBox();
+  }
+
+  function openCookie() {
+    if (opened) return;
+    show(pick(extra));
+  }
+
+  function drawAnother() {
+    extra += 1;
+    var f = pick(extra);
+    stage.classList.add('no-anim');
+    stage.classList.remove('is-open');
+    app.classList.remove('is-open');
+    void stage.offsetWidth;
+    stage.classList.remove('no-anim');
+    window.setTimeout(function () { show(f); }, 110);
+  }
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () { toastEl.classList.remove('show'); }, 2100);
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.left = '0';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyFortune() {
+    if (!current) return;
+    var text = current.t + '\n행운 키워드 · ' + current.k;
+    var done = function (ok) {
+      toast(ok ? '문구를 복사했어요' : '복사가 안 돼요. 문구를 길게 눌러 선택해 주세요');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacyCopy(text)); });
+    } else {
+      done(legacyCopy(text));
+    }
+  }
+
+  function openSheet() {
+    lastFocus = document.activeElement;
+    renderBox();
+    sheetBg.hidden = false;
+    window.requestAnimationFrame(function () { sheetBg.classList.add('show'); });
+    window.setTimeout(function () { closeSheetBtn.focus(); }, 120);
+  }
+  function closeSheet() {
+    sheetBg.classList.remove('show');
+    window.setTimeout(function () {
+      sheetBg.hidden = true;
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }, 260);
+  }
+
+  cookieBtn.addEventListener('click', openCookie);
+  againBtn.addEventListener('click', drawAnother);
+  copyBtn.addEventListener('click', copyFortune);
+  boxBtn.addEventListener('click', openSheet);
+  closeSheetBtn.addEventListener('click', closeSheet);
+  sheetBg.addEventListener('click', function (e) { if (e.target === sheetBg) closeSheet(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !sheetBg.hidden) closeSheet();
+  });
+})();
+</script>
+</body>
+</html>
